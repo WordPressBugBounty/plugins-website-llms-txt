@@ -1014,8 +1014,15 @@ class LLMS_Generator
                                 $output .= "> " . wp_trim_words($data->meta, $this->settings['max_words'] ?? 250, '...') . "\n\n";
                             }
 
-                            $output .= "- Published: " . esc_html(gmdate('Y-m-d', strtotime($data->published))) . "\n";
-                            $output .= "- Modified: " . esc_html(gmdate('Y-m-d', strtotime($data->modified))) . "\n";
+                            $published = $this->normalize_date($data->published);
+                            if ('' !== $published) {
+                                $output .= "- Published: " . esc_html($published) . "\n";
+                            }
+
+                            $modified = $this->normalize_date($data->modified);
+                            if ('' !== $modified) {
+                                $output .= "- Modified: " . esc_html($modified) . "\n";
+                            }
                             $output .= "- URL: " . esc_html($data->link) . "\n";
 
                             if ($data->sku) {
@@ -1661,8 +1668,8 @@ class LLMS_Generator
             'excerpts' => $excerpts,
             'overview' => $overview,
             'content' => $content,
-            'published' => get_the_date('Y-m-d', $post),
-            'modified' => get_the_modified_date('Y-m-d', $post),
+            'published' => $this->cache_date($post, 'date'),
+            'modified' => $this->cache_date($post, 'modified'),
         ];
 
         $replace_format = [
@@ -1743,8 +1750,8 @@ class LLMS_Generator
             'excerpts' => '',
             'overview' => '',
             'content' => '',
-            'published' => get_the_date('Y-m-d', $post),
-            'modified' => get_the_modified_date('Y-m-d', $post),
+            'published' => $this->cache_date($post, 'date'),
+            'modified' => $this->cache_date($post, 'modified'),
         ];
 
         $replace_format = [
@@ -1772,6 +1779,72 @@ class LLMS_Generator
             $replace_data,
             $replace_format
         );
+    }
+
+    /**
+     * A 'Y-m-d' date for the cache table, or null when the post has no usable one.
+     *
+     * get_the_date() and get_the_modified_date() return false when the post's date
+     * column is empty or '0000-00-00 00:00:00', and false under a '%s' format reaches
+     * MySQL as '', which a server without NO_ZERO_DATE stores in a DATETIME as
+     * '0000-00-00 00:00:00'. Read back, strtotime() makes that year zero and the file
+     * reports "Published: -0001-11-30". Never write an unusable date; write NULL, which
+     * is what the nullable column already means by "no date".
+     *
+     * @param WP_Post $post
+     * @param string  $field 'date' or 'modified'.
+     * @return string|null
+     */
+    private function cache_date($post, $field)
+    {
+        $date = ('modified' === $field)
+            ? get_the_modified_date('Y-m-d', $post)
+            : get_the_date('Y-m-d', $post);
+
+        if (is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) && '0000-00-00' !== $date) {
+            return $date;
+        }
+
+        // Both helpers are filterable, so a third party can return false on a post whose
+        // column is fine. Fall back to the column they would have read.
+        $raw = ('modified' === $field)
+            ? (isset($post->post_modified) ? $post->post_modified : '')
+            : (isset($post->post_date) ? $post->post_date : '');
+
+        $normalized = $this->normalize_date($raw);
+
+        // null, never '': wpdb turns a null into a literal NULL, and '' into the zero
+        // date this method exists to keep out of the column.
+        return '' === $normalized ? null : $normalized;
+    }
+
+    /**
+     * A stored date as 'Y-m-d', or '' when the value cannot be read as a real date.
+     *
+     * Covers NULL, '', '0000-00-00 00:00:00' and anything strtotime() puts outside the
+     * common era. Rows written before 8.5.7 can hold a zero date; they are corrected the
+     * next time the post is saved, and until then the field is omitted rather than
+     * printed as -0001-11-30.
+     *
+     * @param string|null $value
+     * @return string
+     */
+    private function normalize_date($value)
+    {
+        if (!is_string($value) || '' === $value || 0 === strpos($value, '0000-00-00')) {
+            return '';
+        }
+
+        $stamp = strtotime($value);
+        if (false === $stamp) {
+            return '';
+        }
+
+        // WordPress fixes PHP's default timezone to UTC, so this round trips the stored
+        // local datetime without shifting the calendar day.
+        $formatted = gmdate('Y-m-d', $stamp);
+
+        return ('-' === $formatted[0] || '0000-00-00' === $formatted) ? '' : $formatted;
     }
 
     public function handle_post_deletion($post_id, $post)

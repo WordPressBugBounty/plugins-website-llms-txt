@@ -4,7 +4,7 @@ Tags: llm, ai, seo, rankmath, yoast
 Requires at least: 5.8
 Tested up to: 6.9.4
 Requires PHP: 7.2
-Stable tag: 8.5.6
+Stable tag: 8.5.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,13 @@ No. The two plugins cannot be active on the same site. Both define a PHP class n
 
 
 == Changelog ==
+
+= 8.5.7 =
+
+🛠 Fixes
+
+• Posts published automatically on a schedule could be listed in llms.txt with a published and modified date of -0001-11-30 in place of the real date. The plugin no longer stores a date it cannot read, and no longer prints one.
+• Entries already carrying a broken date stop showing it as soon as you update. The real date comes back the next time that post is saved, or right away if you use "Delete and recreate".
 
 = 8.5.6 =
 
