@@ -163,29 +163,9 @@ class LLMS_MD
     /**
      * Put index.php and .htaccess into uploads/llms_md/.
      *
-     * The .md files in here are meant to be fetched: their URLs are written into
-     * the generated llms.txt as Markdown links, so this is not about hiding them.
-     * It is about the two things a writable upload directory should never do.
-     *
-     *  - index.php, so a request for the directory itself gets an empty page
-     *    instead of a listing of every file in it. This is the part that works
-     *    everywhere, including nginx, and it is why there is no Options -Indexes
-     *    in the .htaccess: with an index file the listing is already gone, and
-     *    Options is the directive most likely to be refused by AllowOverride and
-     *    turn the whole directory into a 500.
-     *  - .htaccess, so that a file that arrives here with an executable extension
-     *    is served as bytes rather than run. upload_mimes() only adds .md, but
-     *    the same directory is reachable by anything else that decides to write
-     *    to it, and defence here costs nothing.
-     *
-     * Apache only. nginx and IIS ignore .htaccess entirely, which is exactly why
-     * the index.php half is not skipped when it is written.
-     *
-     * Written once, when a file is first uploaded, and never rewritten, so an
-     * administrator who edits either file keeps their edit.
-     *
      * @return void
      */
+    // The index.php half is not Apache-only and is not optional: see docs/internals-class-llms-md.md.
     private function protect_md_dir() {
         $upload_dir = wp_upload_dir();
 

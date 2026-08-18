@@ -4,7 +4,7 @@ Tags: llm, ai, seo, rankmath, yoast
 Requires at least: 5.8
 Tested up to: 6.9.4
 Requires PHP: 7.2
-Stable tag: 8.5.7
+Stable tag: 8.6.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,23 @@ No. The two plugins cannot be active on the same site. Both define a PHP class n
 
 
 == Changelog ==
+
+= 8.6.0 =
+
+🔒 Security
+
+• Content that your membership or access control plugin hides inside an otherwise public page is no longer written into llms.txt. Until now the page was read with the permissions of whoever triggered the generation, which on most sites is an administrator, so material only members can see could end up in a file anyone can fetch. The page is now read as a logged out visitor.
+• This applies to the page body, the excerpt, the description, the custom note field and content added by an integration. Restricted blocks are removed, and restricted shortcodes belonging to the common membership plugins are removed by name, which also covers one whose plugin has since been deactivated. A gate of your own can be added to that list with the llms_gating_shortcodes filter.
+• Entries cached before this update keep the text they already hold. Each one is rewritten the next time that page is saved, or all of them at once if you use "Delete and recreate" under LLMs.txt Reset on the settings page.
+
+🛠 Fixes
+
+• On a site with more than 500 entries of a single post type, an automatic rebuild filled only about half of what was missing in one pass, so llms.txt could list about half your content until later rebuilds caught up. One pass now fills the whole backlog.
+• When WordPress serves llms.txt itself, which is what happens on hosts where the file cannot be written to the site root, the text arrived HTML escaped: an apostrophe as &#039; and an & inside a link as &amp;, which breaks the link. It is now served exactly as written.
+
+🧹 Maintenance
+
+• Housekeeping with no change to how the plugin works. About 4,200 lines of developer commentary were removed from the plugin source.
 
 = 8.5.7 =
 
@@ -403,65 +420,6 @@ Result:
     • Improved file system handling to ensure compatibility with WP Engine’s direct FS method and restrictive environments.
     • Includes fallback logic for reliable file movement and permission setting.
 
-= 8.1.2 =
-
-🐛 Fix: Trailing Slash Redirect Issue on llms.txt and llms-full.txt
-	•	Resolved an issue where WordPress would incorrectly redirect requests for /llms.txt and /llms-full.txt due to trailing slash conflicts.
-	•	Implemented a filter-based override to prevent canonical redirection behavior for these endpoints.
-	•	Ensures proper file access and visibility across all permalink structures.
-	•	Inspired by and aligned with community solutions provided for similar plugin issues.
-
-= 8.1.1 =
-
-🔧 Compatibility Fix: WordPress VIP Filesystem Support
-	•	Resolved an issue where the plugin could not write the llms.txt file on WordPress VIP environments due to the lack of stream_lock support.
-	•	Implemented fallback logic using WP_Filesystem:
-	•	If the direct method is available, the plugin now writes using native PHP file handles (fopen in append mode) for better performance and memory efficiency on large files.
-	•	Ensures compatibility with WordPress VIP’s restricted filesystem wrapper.
-	•	Improved error handling and logging when file writing is not possible due to server restrictions.
-
-= 8.1.0 =
-
-🛠 Fix: 404 Error on llms-sitemap.xml with Yoast SEO
-
-• Resolved an issue where the llms-sitemap.xml endpoint returned a 404 error when Yoast SEO was active.
-• The sitemap rewrite rule is now properly registered and recognized, ensuring the sitemap is accessible alongside Yoast’s sitemaps.
-
-= 8.0.9 =
-
-🌐 WPML URL Generation Fix
-
-• Fixed an issue where llms.txt was generating duplicate URLs with the same language code for all translations.
-• Each URL is now generated correctly according to its respective language version in multilingual setups using WPML.
-
-= 8.0.8 =
-
-🛠️ SEO Compatibility Fixes
-
-• Fixed an issue where Rank Math dynamic tags (e.g. %title%, %customterm(something)%) were not being rendered in llms.txt titles and descriptions.
-• Dynamic SEO meta data now resolves correctly for all post types when using templates from Rank Math.
-
-= 8.0.7 =
-
-🌐 I18N Improvements
-
-• Fixed localization issue in class-llms-md.php: the “Delete file” button label is now correctly translatable using esc_html_e() with the proper text domain.
-• Ensured all static strings in UI components follow internationalization best practices.
-
-= 8.0.6 =
-
-🐞 Bug Fixes
-
-• Fixed PHP warnings about undefined array key detailed_content in class-llms-generator.php when running cron from WP CLI.
-• Added additional checks and defaults to prevent warnings in environments where detailed_content is not set.
-
-= 8.0.5 =
-
-🚀 New Feature & Bug Fixes
-
-• Added support for deleting the uploaded .md file directly from the meta box.
-• Fixed the behavior of the “Do not include this page in llms.txt” checkbox. Now, when activated, the page is correctly excluded from the generated llms.txt file.
-
 = Older versions =
 
-Changelog entries for versions 8.0.4 and earlier have been condensed to keep this file within wp.org's length limit. The full version history is preserved in the plugin source. Contact the plugin authors if you need details on an older release.
+Changelog entries for versions 8.1.2 and earlier have been condensed to keep this file within wp.org's length limit. The full version history is preserved in the plugin source. Contact the plugin authors if you need details on an older release.

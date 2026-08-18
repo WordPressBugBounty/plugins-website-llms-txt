@@ -3,19 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-/*
- * Every card on this screen is its own form, and each one posts the whole
- * llms_generator_settings option, so a form has to re-submit the settings it
- * does not itself edit as hidden inputs or saving one card would wipe the
- * others.
- *
- * The carry is written by key at every depth. Writing an array member as
- * "[post_name][]" drops the key, and post_name is a map of post type label to
- * the custom name shown in the file, so an owner who renamed a custom post
- * type lost that name on every save of any other card. Recursing also means a
- * setting nested more than two deep is carried rather than turned into the
- * string "Array".
- */
+// Carries by key at every depth; "[post_name][]" would drop the key. See docs/internals-bootstrap-and-admin.md.
 if (!function_exists('llms_render_settings_carry')) {
     function llms_render_settings_carry($settings, $skip = array(), $prefix = 'llms_generator_settings')
     {
@@ -52,12 +40,10 @@ $table = $wpdb->prefix . 'llms_txt_cache';
 $latest_post = apply_filters('get_llms_content', '');
 $settings = apply_filters('get_llms_generator_settings', []);
 
-// Visibility Kit state
 $vk_connected = !empty(get_option('vk_embed_token'));
 $vk_email = get_option('vk_connected_email', '');
 $vk_domain = wp_parse_url(home_url(), PHP_URL_HOST);
 
-// Fetch Visibility Kit summary data (connected only)
 $vk_summary = null;
 if ($vk_connected) {
     $cached = get_option('vk_summary_data', null);
@@ -89,7 +75,6 @@ if ($vk_connected) {
     }
 }
 
-// Verify cache cleared nonce and display message
 if (isset($_GET['cache_cleared']) && $_GET['cache_cleared'] === 'true' &&
     isset($_GET['_wpnonce'])) {
     $nonce = sanitize_text_field(wp_unslash($_GET['_wpnonce']));
@@ -98,9 +83,6 @@ if (isset($_GET['cache_cleared']) && $_GET['cache_cleared'] === 'true' &&
     }
 }
 
-// A scheduled llms.txt event whose due time is well in the past means WP-Cron
-// is not firing on this site, so automatic updates will never happen. Surface
-// that instead of letting them fail silently.
 $llms_cron_overdue = false;
 foreach (array('llms_update_llms_file_cron', 'llms_scheduled_update') as $llms_cron_hook) {
     $llms_cron_next = wp_next_scheduled($llms_cron_hook);
@@ -115,7 +97,6 @@ if ($llms_cron_overdue) {
         '</p></div>';
 }
 
-// Verify settings updated nonce and display message
 if (isset($_GET['settings-updated']) &&
     isset($_GET['_wpnonce'])) {
     $nonce = sanitize_text_field(wp_unslash($_GET['_wpnonce']));
@@ -124,18 +105,7 @@ if (isset($_GET['settings-updated']) &&
     }
 }
 
-// VK announcement banner now renders via admin_notices across wp-admin (see LLMS_Core::render_vk_banner).
-
-// ---------------------------------------------------------------------------
-// Excluded content, spec 3.9.
-//
-// Two different things, kept apart on purpose. The RECORD is what the last
-// generation actually left out, snapshotted by LLMS_Core::record_excluded_summary()
-// and stored in llms_last_excluded. The LIVE read is what would be left out if the
-// file were generated now. They disagree whenever a plugin has been activated or
-// deactivated since, and the disagreement is exactly what somebody looking at this
-// screen needs to see.
-// ---------------------------------------------------------------------------
+// The record is what the last generation left out; the live read below is what would be left out now. See docs/internals-bootstrap-and-admin.md.
 $llms_excluded = get_option(LLMS_Core::EXCLUDED_OPTION);
 $llms_excluded = is_array($llms_excluded) ? $llms_excluded : array();
 $llms_rows = LLMS_Core::excluded_summary_rows($llms_excluded);
@@ -147,8 +117,6 @@ if (class_exists('LLMS_Access')) {
     $llms_live_site_gated = LLMS_Access::site_is_gated();
 }
 
-// Group the live post types by the reason they carry, so a site running one
-// plugin gets one line naming it rather than one line per post type.
 $llms_live_by_reason = array();
 foreach ($llms_live_types as $llms_type => $llms_reason) {
     $llms_obj = get_post_type_object($llms_type);
@@ -157,34 +125,12 @@ foreach ($llms_live_types as $llms_type => $llms_reason) {
 
 $llms_precise_on = LLMS_Core::precise_access_enabled();
 
-// When the file was last generated to completion. Read once here because the
-// Excluded content card needs it as well as the File Status card: the record
-// above is written by a generation ATTEMPT and llms_last_generated is only
-// advanced by an attempt that finished, so an attempt that died after the read
-// pass leaves a summary describing a document that was never written.
+// Advanced only by a generation that finished, unlike the record above, which an attempt writes.
 $llms_last_generated = (int) get_option('llms_last_generated');
 $llms_record_time = isset($llms_excluded['time']) ? (int) $llms_excluded['time'] : 0;
 $llms_record_unfinished = ($llms_record_time > 0 && $llms_record_time > $llms_last_generated);
 
-// ---------------------------------------------------------------------------
-// The schema condition, spec 3.1 and the round 3 verification of it.
-//
-// The record is RE-CHECKED rather than trusted, and there are two separate
-// reasons for that.
-//
-// A failed baseline replay writes llms_db_condition and the very next ordinary
-// request deletes it again while the schema stays incomplete, so a screen that
-// only rendered the record would show nothing on exactly the install that needs
-// it.
-//
-// And the recorded version can be right while the schema is not. A step that
-// records its version and whose ALTER did not take leaves llms_db_version equal
-// to LLMS_DB_VERSION over a table that is missing a column or an index, which no
-// version comparison can see. LLMS_DB::schema_status() answers that by looking at
-// the table, and it is called here and nowhere else because it costs SHOW COLUMNS
-// and SHOW INDEX. The card still works without it, on the two checks below, so
-// this screen does not depend on that method existing.
-// ---------------------------------------------------------------------------
+// The recorded condition is re-checked against the table rather than trusted. See docs/internals-bootstrap-and-admin.md.
 $llms_db_condition = get_option('llms_db_condition');
 $llms_db_condition = is_array($llms_db_condition) ? $llms_db_condition : array();
 $llms_db_installed = class_exists('LLMS_DB') ? LLMS_DB::installed_version() : 0;
@@ -217,19 +163,11 @@ if (!$llms_table_missing && class_exists('LLMS_DB') && method_exists('LLMS_DB', 
 
 $llms_db_trouble = ($llms_table_missing || $llms_db_behind || $llms_schema_incomplete || !empty($llms_db_condition));
 
-// A served llms.txt the plugin could not delete, read from its OWN option rather
-// than from llms_db_condition. It is not a schema record and must not be in that
-// slot: five separate places clear llms_db_condition when the schema looks
-// healthy, and one of them is schema_status(), which this screen calls a few
-// lines above. Putting it there made this page delete the very thing it renders.
+// Its own option, never llms_db_condition, which five places clear whenever the schema looks healthy. See docs/internals-bootstrap-and-admin.md.
 $llms_artifact_block = (class_exists('LLMS_DB') && method_exists('LLMS_DB', 'artifact_block'))
     ? LLMS_DB::artifact_block()
     : null;
 
-// The plugin has stood down from deleting and rebuilding, because it kept having
-// to. Its own option too, and for the same reason as the one above: a record that
-// only a rolling window may clear must not sit in a slot that five other places
-// clear whenever the schema looks well.
 $llms_artifact_cycling = (class_exists('LLMS_DB') && method_exists('LLMS_DB', 'artifact_cycling'))
     ? LLMS_DB::artifact_cycling()
     : null;
@@ -400,13 +338,7 @@ $llms_artifact_cycling = (class_exists('LLMS_DB') && method_exists('LLMS_DB', 'a
 
                 <?php if ($llms_precise_on): ?>
                     <?php
-                    /*
-                     * With per post evaluation on, the post type list is not the whole
-                     * answer. The readers decide one post at a time, and nothing short of
-                     * running them over the whole site knows what that comes to, which is
-                     * what the record below is. Saying "nothing is being left out" here
-                     * would be a claim this screen cannot support.
-                     */
+                    // With per post evaluation on, "nothing is being left out" is a claim this screen cannot support.
                     ?>
                     <p><?php esc_html_e('Per post evaluation is on, so each post is judged on its own restriction data and what that came to is only known from the last time the file was generated.', 'website-llms-txt'); ?></p>
                 <?php endif; ?>
@@ -415,14 +347,7 @@ $llms_artifact_cycling = (class_exists('LLMS_DB') && method_exists('LLMS_DB', 'a
                     <p><?php esc_html_e('The file has not been generated since this version was installed, so there is nothing recorded yet.', 'website-llms-txt'); ?></p>
                 <?php else: ?>
                     <?php
-                    /*
-                     * The record is written by a generation ATTEMPT, on shutdown, and
-                     * llms_last_generated is only advanced by an attempt that reached the
-                     * end. A run that stopped after the read pass therefore leaves a
-                     * summary of a document that was never written, and describing it as
-                     * "what was left out of the file" would be describing a file the site
-                     * is not serving. Say which one this is.
-                     */
+                    // The record can describe a document that was never written, so say which one this is.
                     ?>
                     <?php if ($llms_record_unfinished): ?>
                         <p>
@@ -555,10 +480,7 @@ $llms_artifact_cycling = (class_exists('LLMS_DB') && method_exists('LLMS_DB', 'a
                         $post_types = get_post_types(array('public' => true), 'objects');
                         $ordered_types = array_flip($settings['post_types']);
                         $unordered_types = array();
-                        // Every label that gets a text input below. The hidden carry at the
-                        // end of this form uses it to re-submit the custom names belonging to
-                        // post types that are not currently registered, which is what a site
-                        // has while the plugin providing a post type is deactivated.
+                        // Read by the hidden carry at the end of this form, to re-submit names of post types that are not currently registered.
                         $llms_named_labels = array();
                         foreach ($post_types as $post_type) {
                             if (in_array($post_type->name, array('attachment', 'llms_txt'))) continue;
@@ -612,9 +534,6 @@ $llms_artifact_cycling = (class_exists('LLMS_DB') && method_exists('LLMS_DB', 'a
                     <p><label><input type="checkbox" name="llms_generator_settings[gform_include]" value="1" <?php checked(!empty($settings['gform_include'])); ?>> <?php esc_html_e('Include Gravity Forms form fields in llms.txt', 'website-llms-txt'); ?></label></p>
                     <?php
                     // post_name is edited by the text inputs above, so it is skipped here.
-                    // Carrying the whole of it as well would submit the same setting twice and
-                    // merge the hidden copy into the edited one. What is carried instead is the
-                    // part of it the inputs above did not cover.
                     llms_render_settings_carry($settings, array(
                         'post_types', 'post_name', 'max_posts', 'max_words', 'include_meta',
                         'include_excerpts', 'detailed_content', 'include_taxonomies', 'gform_include',
