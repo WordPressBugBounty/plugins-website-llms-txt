@@ -4,7 +4,7 @@ Tags: llm, ai, seo, rankmath, yoast
 Requires at least: 5.8
 Tested up to: 6.9.4
 Requires PHP: 7.2
-Stable tag: 8.6.0
+Stable tag: 8.6.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,14 @@ No. The two plugins cannot be active on the same site. Both define a PHP class n
 
 
 == Changelog ==
+
+= 8.6.1 =
+
+🛠 Fixes
+
+• Apostrophes, quotes and ampersands in titles, descriptions, headings and category names were written into llms.txt as HTML codes such as &#039; and &amp;. 8.6.0 corrected this only for the copy WordPress serves itself, so the file written to the site root still carried them. The text is now written as plain text on both.
+• The section headings, such as Pages and Posts, were written in the language of whoever triggered the update rather than the language of the site. They now follow the site language.
+• Entries cached before this update keep their text until that page is next saved, or all at once with "Delete and recreate" under LLMs.txt Reset on the settings page.
 
 = 8.6.0 =
 

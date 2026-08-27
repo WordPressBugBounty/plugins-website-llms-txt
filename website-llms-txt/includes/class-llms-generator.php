@@ -509,9 +509,18 @@ class LLMS_Generator
     public function generate_content()
     {
         $this->updates_all_posts();
-        $this->generate_site_info();
-        $this->generate_overview();
-        $this->generate_detailed_content();
+
+        // The render, not the fill: an anonymous visitor reads the site language.
+        $switched = switch_to_locale(get_locale());
+        try {
+            $this->generate_site_info();
+            $this->generate_overview();
+            $this->generate_detailed_content();
+        } finally {
+            if ($switched) {
+                restore_previous_locale();
+            }
+        }
     }
 
     private function generate_site_info()
@@ -530,13 +539,13 @@ class LLMS_Generator
         if(is_a($existing_page,'WP_Post')) {
             $output .= "# Learn more:" . get_permalink($existing_page) . "\n\n";
         }
-        $output .= "# " . esc_html((isset($settings['llms_txt_title']) && $settings['llms_txt_title'] ? $settings['llms_txt_title'] : get_bloginfo('name'))) . "\n\n";
+        $output .= "# " . $this->plain_text(isset($settings['llms_txt_title']) && $settings['llms_txt_title'] ? $settings['llms_txt_title'] : get_bloginfo('name')) . "\n\n";
         if ($meta_description) {
-            $output .= "> " . esc_html($meta_description) . "\n\n";
+            $output .= "> " . $this->plain_text($meta_description) . "\n\n";
         }
 
         if (isset($settings['llms_after_txt_description']) && $settings['llms_after_txt_description']) {
-            $output .= "> " . esc_html($settings['llms_after_txt_description']) . "\n\n";
+            $output .= "> " . $this->plain_text($settings['llms_after_txt_description']) . "\n\n";
         }
         $this->write_file(mb_convert_encoding($output, 'UTF-8', 'UTF-8'));
         unset($output);
@@ -595,9 +604,9 @@ class LLMS_Generator
             $post_type_obj = get_post_type_object($post_type);
             if (is_object($post_type_obj) && isset($post_type_obj->labels->name)) {
 
-                $name = esc_html($post_type_obj->labels->name);
+                $name = $this->plain_text($post_type_obj->labels->name);
                 if(isset($this->settings['post_name'][$post_type_obj->labels->name]) && $this->settings['post_name'][$post_type_obj->labels->name]) {
-                    $name = esc_html($this->settings['post_name'][$post_type_obj->labels->name]);
+                    $name = $this->plain_text($this->settings['post_name'][$post_type_obj->labels->name]);
                 }
 
                 $heading = "\n## {$name}\n\n";
@@ -772,21 +781,21 @@ class LLMS_Generator
 
                             $published = $this->normalize_date($data->published);
                             if ('' !== $published) {
-                                $output .= "- Published: " . esc_html($published) . "\n";
+                                $output .= "- Published: " . $published . "\n";
                             }
 
                             $modified = $this->normalize_date($data->modified);
                             if ('' !== $modified) {
-                                $output .= "- Modified: " . esc_html($modified) . "\n";
+                                $output .= "- Modified: " . $modified . "\n";
                             }
-                            $output .= "- URL: " . esc_html($data->link) . "\n";
+                            $output .= "- URL: " . $data->link . "\n";
 
                             if ($data->sku) {
-                                $output .= '- SKU: ' . esc_html($data->sku) . "\n";
+                                $output .= '- SKU: ' . $this->plain_text($data->sku) . "\n";
                             }
 
                             if ($data->price) {
-                                $output .= '- Price: ' . esc_html($data->price) . "\n";
+                                $output .= '- Price: ' . $data->price . "\n";
                             }
                         }
 
@@ -796,7 +805,7 @@ class LLMS_Generator
                                 $terms = get_the_terms($data->post_id, $tax->name);
                                 if ($terms && !is_wp_error($terms)) {
                                     $term_names = wp_list_pluck($terms, 'name');
-                                    $output .= "- " . $tax->labels->name . ": " . implode(', ', $term_names) . "\n";
+                                    $output .= "- " . $this->plain_text($tax->labels->name) . ": " . $this->plain_text(implode(', ', $term_names)) . "\n";
                                 }
                             }
                         }
@@ -862,7 +871,7 @@ class LLMS_Generator
 
         $settings = apply_filters('get_llms_generator_settings', []);
         if (isset($settings['llms_end_file_description']) && $settings['llms_end_file_description']) {
-            $this->write_file(mb_convert_encoding('> ' . esc_html($settings['llms_end_file_description']) . "\n\n", 'UTF-8', 'UTF-8'));
+            $this->write_file(mb_convert_encoding('> ' . $this->plain_text($settings['llms_end_file_description']) . "\n\n", 'UTF-8', 'UTF-8'));
         }
     }
 
@@ -1161,7 +1170,7 @@ class LLMS_Generator
 
         $md_url = get_post_meta( $post->ID, '_md_url', true );
         if ( ! empty( $md_url ) ) {
-            $markdown = " → [Markdown](" . esc_url( $md_url ) . ")";
+            $markdown = " → [Markdown](" . esc_url_raw( $md_url ) . ")";
         }
 
         if (!$description) {
@@ -1178,9 +1187,9 @@ class LLMS_Generator
                 $description = wp_trim_words(wp_strip_all_tags($fallback_content), 20, '...');
             }
 
-            $overview = sprintf("- [%s](%s)%s\n", esc_html($post->post_title), esc_url($permalink), esc_html($markdown) . ($this->settings['include_excerpts'] && $description ? ': ' . preg_replace('/[\x{00A0}\x{200B}\x{200C}\x{200D}\x{FEFF}]/u', ' ', esc_html($description)) : ''));
+            $overview = sprintf("- [%s](%s)%s\n", $this->plain_text($post->post_title), esc_url_raw($permalink), $markdown . ($this->settings['include_excerpts'] && $description ? ': ' . preg_replace('/[\x{00A0}\x{200B}\x{200C}\x{200D}\x{FEFF}]/u', ' ', $this->plain_text($description)) : ''));
         } else {
-            $overview = sprintf("- [%s](%s)%s\n", esc_html($post->post_title), esc_url($permalink), esc_html($markdown) . ($this->settings['include_excerpts'] ? ': ' . preg_replace('/[\x{00A0}\x{200B}\x{200C}\x{200D}\x{FEFF}]/u', ' ', esc_html($description)) : ''));
+            $overview = sprintf("- [%s](%s)%s\n", $this->plain_text($post->post_title), esc_url_raw($permalink), $markdown . ($this->settings['include_excerpts'] ? ': ' . preg_replace('/[\x{00A0}\x{200B}\x{200C}\x{200D}\x{FEFF}]/u', ' ', $this->plain_text($description)) : ''));
         }
 
         $show = 1;
@@ -1493,6 +1502,21 @@ class LLMS_Generator
         $formatted = gmdate('Y-m-d', $stamp);
 
         return ('-' === $formatted[0] || '0000-00-00' === $formatted) ? '' : $formatted;
+    }
+
+    /**
+     * Text for the document: what esc_html() did without the HTML encoding, then
+     * the entities WordPress stores (blogname, kses'd titles) decoded once, tags out.
+     *
+     * @param string $text
+     * @return string
+     */
+    private function plain_text($text)
+    {
+        $text = wp_check_invalid_utf8((string) $text);
+        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return wp_strip_all_tags($text);
     }
 
     public function handle_post_deletion($post_id, $post)
