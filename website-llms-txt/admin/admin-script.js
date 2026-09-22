@@ -127,7 +127,13 @@ jQuery(document).ready(function($) {
         if (!el) return;
         if (!msg) { el.style.display = 'none'; return; }
         el.style.display = 'block';
-        el.style.color = type === 'error' ? '#dc2626' : '#16a34a';
+        if (type === 'error') {
+            el.style.color = '#dc2626';
+        } else if (type === 'notice') {
+            el.style.color = '#475569';
+        } else {
+            el.style.color = '#16a34a';
+        }
         el.textContent = msg;
     }
 
@@ -205,7 +211,12 @@ jQuery(document).ready(function($) {
             var errMsg = typeof payload === 'string'
                 ? payload
                 : (payload.message || 'Connection failed. Please try again.');
-            btShowStatus(errMsg, 'error');
+
+            // A parked takeover answers success:false so the shipped plugin does not
+            // store an empty token. It is waiting on an email, not a failure.
+            var pending = payload && payload.error === 'takeover_pending';
+
+            btShowStatus(errMsg, pending ? 'notice' : 'error');
             btResetConnectBtn();
         })
         .catch(function() {
@@ -249,7 +260,7 @@ jQuery(document).ready(function($) {
 
     if (btDisconnectBtn) {
         btDisconnectBtn.addEventListener('click', function() {
-            if (!confirm('Disconnect from Visibility Kit? This will stop AI referral tracking and remove the tracking script. Your dashboard data will still be available at visibilitykit.ai.')) {
+            if (!confirm('Disconnect from Visibility Kit? This stops AI referral tracking and removes the tracking script from your site.')) {
                 return;
             }
 

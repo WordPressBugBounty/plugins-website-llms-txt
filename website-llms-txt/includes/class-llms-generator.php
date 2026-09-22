@@ -801,6 +801,19 @@ class LLMS_Generator
 
                         if (isset($this->settings['include_taxonomies']) && $this->settings['include_taxonomies']) {
                             $taxonomies = get_object_taxonomies($data->type, 'objects');
+
+                            /**
+                             * Filter which taxonomies are written for a post.
+                             *
+                             * @param WP_Taxonomy[] $taxonomies Taxonomy objects registered for this post type.
+                             * @param int           $post_id    The post being written.
+                             * @param string        $post_type  The post type being written.
+                             */
+                            $taxonomies = apply_filters('llms_generator_taxonomies', $taxonomies, (int) $data->post_id, $data->type);
+                            if (!is_array($taxonomies)) {
+                                $taxonomies = [];
+                            }
+
                             foreach ($taxonomies as $tax) {
                                 $terms = get_the_terms($data->post_id, $tax->name);
                                 if ($terms && !is_wp_error($terms)) {

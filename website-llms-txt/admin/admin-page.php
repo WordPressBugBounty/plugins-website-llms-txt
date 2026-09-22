@@ -228,7 +228,7 @@ $llms_artifact_cycling = (class_exists('LLMS_DB') && method_exists('LLMS_DB', 'a
                         <?php endif; ?>
                     <?php endif; ?>
                 </ul>
-                <p><?php esc_html_e('Deactivating and reactivating the plugin runs the update again. If it comes back, send this card to support.', 'website-llms-txt'); ?></p>
+                <p><?php esc_html_e('The plugin retries the update by itself on the next page load. If this card is still here after that, send it to support.', 'website-llms-txt'); ?></p>
             </div>
             <?php endif; ?>
 
@@ -666,7 +666,7 @@ $llms_artifact_cycling = (class_exists('LLMS_DB') && method_exists('LLMS_DB', 'a
                 <div class="vk-disconnect-section">
                     <h3><?php esc_html_e('Disconnect from Visibility Kit', 'website-llms-txt'); ?></h3>
                     <p>
-                        <?php esc_html_e('This will stop AI referral tracking and remove the tracking script from your site. Your dashboard data will still be available at visibilitykit.ai.', 'website-llms-txt'); ?>
+                        <?php esc_html_e('This will stop AI referral tracking and remove the tracking script from your site. Collection stops immediately, and the sessions already recorded are deleted on the usual 30-day schedule.', 'website-llms-txt'); ?>
                     </p>
                     <div class="vk-disconnect-btn-wrap">
                         <button type="button" id="vk-disconnect-btn" class="button button-secondary"><?php esc_html_e('Disconnect', 'website-llms-txt'); ?></button>
@@ -706,6 +706,19 @@ $llms_artifact_cycling = (class_exists('LLMS_DB') && method_exists('LLMS_DB', 'a
                     <button type="button" id="vk-connect-btn" class="button vk-btn-primary vk-connect-inline-btn"><?php esc_html_e('Start tracking', 'website-llms-txt'); ?></button>
                 </div>
                 <div id="vk-connect-status" style="display:none;"></div>
+
+                <p style="font-size: 12px; color: #94a3b8; margin: 12px 0 0;">
+                    <?php
+                    printf(
+                        /* translators: 1: opening terms link tag, 2: closing link tag, 3: opening privacy policy link tag, 4: opening cookie notice link tag */
+                        esc_html__('Connecting accepts the Visibility Kit %1$sterms%2$s. What the script collects, and how long it is kept, is set out in the %3$sprivacy policy%2$s and the %4$scookie notice%2$s.', 'website-llms-txt'),
+                        '<a href="https://visibilitykit.ai/terms" target="_blank" rel="noopener">',
+                        '</a>',
+                        '<a href="https://visibilitykit.ai/privacy" target="_blank" rel="noopener">',
+                        '<a href="https://visibilitykit.ai/cookies" target="_blank" rel="noopener">'
+                    );
+                    ?>
+                </p>
             </div>
             </div>
 
@@ -762,8 +775,21 @@ $llms_artifact_cycling = (class_exists('LLMS_DB') && method_exists('LLMS_DB', 'a
                     </a>
                 </p>
 
-                <p style="font-size: 12px; color: #94a3b8; margin-bottom: 0;">
+                <p style="font-size: 12px; color: #94a3b8; margin-bottom: 4px;">
                     <?php echo esc_html__('Connected as: ', 'website-llms-txt') . esc_html($vk_email); ?>
+                </p>
+
+                <p style="font-size: 12px; color: #94a3b8; margin-bottom: 0;">
+                    <?php
+                    printf(
+                        /* translators: 1: opening terms link tag, 2: closing link tag, 3: opening privacy policy link tag, 4: opening cookie notice link tag */
+                        esc_html__('%1$sTerms%2$s, %3$sprivacy policy%2$s, %4$scookie notice%2$s.', 'website-llms-txt'),
+                        '<a href="https://visibilitykit.ai/terms" target="_blank" rel="noopener">',
+                        '</a>',
+                        '<a href="https://visibilitykit.ai/privacy" target="_blank" rel="noopener">',
+                        '<a href="https://visibilitykit.ai/cookies" target="_blank" rel="noopener">'
+                    );
+                    ?>
                 </p>
             </div>
             <?php endif; ?>

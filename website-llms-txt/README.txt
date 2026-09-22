@@ -4,7 +4,7 @@ Tags: llm, ai, seo, rankmath, yoast
 Requires at least: 5.8
 Tested up to: 6.9.4
 Requires PHP: 7.2
-Stable tag: 8.6.1
+Stable tag: 8.6.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -82,10 +82,14 @@ No. `llms.txt` complements your sitemap and robots file. Sitemaps tell search en
 Yes. You can include or exclude specific post types, add a custom title or description, and even attach Markdown (`.md`) files to individual posts or pages. The plugin provides a straightforward settings panel and per-page controls for fine-tuning output.
 
 = I’m a developer. Are there filters or hooks available? =
-Yes. Filters such as `llms_generator_get_post_meta_description` and others allow you to modify how descriptions are generated or extend what metadata appears in the file. Developers can also adjust caching behavior, database queries, and output formatting.
+Yes. `llms_generator_get_post_meta_description` changes how descriptions are generated, `llms_generator_taxonomies` filters which taxonomies are written for a post, `llms_gating_shortcodes` adds your own gate to the list of restricted shortcodes, and `llms_post_is_publicly_readable` decides whether a single post belongs in the file at all. Developers can also adjust caching behavior, database queries, and output formatting.
 
 = Does the plugin set any cookies, and is the Visibility Kit connection optional? =
-Out of the box, the plugin sets no cookies and loads no third-party scripts. The optional Visibility Kit integration is strictly opt-in: nothing is added to your site until an administrator enters an email address and clicks **Connect to Visibility Kit** in the plugin settings. Only after you connect does the plugin load the Visibility Kit script (`vk.js`), which sets first-party analytics cookies (`_vk_vid`, `_vk_session_id`, `_vk_attr_first`, `_vk_landing`, `_vk_referrer`) used to attribute AI-referred visits. You can remove the script and stop the cookies at any time with **Disconnect from Visibility Kit** in the settings. If you use a Consent Management Platform (Cookiebot, Complianz, etc.), connect only after wiring the script into your consent flow so the cookies fire after consent, and declare the `_vk_*` cookies in your cookie policy.
+Out of the box, the plugin sets no cookies and loads no third-party scripts. The optional Visibility Kit integration is strictly opt-in: nothing is added to your site until an administrator enters an email address and clicks **Connect to Visibility Kit** in the plugin settings. Only after you connect does the plugin load the Visibility Kit script (`vk.js`), which sets first-party cookies used to attribute AI-referred visits.
+
+The full cookie list, with what each one does and how long it lasts, is at https://visibilitykit.ai/cookies in a form you can copy into your own cookie policy. What the script collects and how long it is kept is at https://visibilitykit.ai/privacy, and the service terms are at https://visibilitykit.ai/terms.
+
+You can remove the script and stop the cookies at any time with **Disconnect from Visibility Kit** in the settings. If you use a Consent Management Platform (Cookiebot, Complianz, etc.), connect only after wiring the script into your consent flow so the cookies fire after consent.
 
 = Does it work on WordPress Multisite? =
 Yes. On a network-activated install, each subsite gets its own rewrite rules, and sites created later have rules registered automatically. The plugin also detects Multisite when deciding whether to write `llms.txt` to the site root, so each subsite serves its own file at its own URL.
@@ -97,6 +101,19 @@ No. The two plugins cannot be active on the same site. Both define a PHP class n
 
 
 == Changelog ==
+
+= 8.6.2 =
+
+✨ New
+
+• Developers can choose which taxonomies are written for a post with the new llms_generator_taxonomies filter. On a WooCommerce store that means listing the product attributes worth putting in front of an AI and leaving out the rest, instead of taking every taxonomy or none.
+
+🛠 Improvements
+
+• The cookie question in the FAQ now links the full, current cookie list instead of restating part of it, so the list you copy into your own cookie policy is complete. The Visibility Kit terms and privacy policy are linked alongside it.
+• The settings page links the Visibility Kit terms, privacy policy and cookie notice next to the connect button, where they can be read before connecting rather than after.
+• Confirming a Visibility Kit takeover no longer looks like a failure. The message asking you to click the emailed link was being shown in red, as though something had gone wrong.
+• Two pieces of stale wording were corrected: what happens to collected data when you disconnect Visibility Kit, and how a failed database update is retried. The update retries by itself on the next page load; deactivating and reactivating the plugin is not needed.
 
 = 8.6.1 =
 
@@ -396,38 +413,6 @@ Result:
 • Added filter llms_generator_get_post_meta_description to make it easier to extend or replace the logic for retrieving page/post descriptions (e.g. integrating with Yoast, RankMath, or custom SEO functions).
 • Added new filter to control which database index/field is used when building the llms.txt file, giving developers more flexibility for performance tuning and custom setups.
 
-= 8.1.5 =
-
-📝 New: Custom Description Field per Page/Post
-• Added a new “Description” textarea field to the llms.txt metabox on individual pages/posts.
-• This allows site admins to manually override the default description shown in the llms.txt output.
-• Useful for precise control over how content is described or interpreted by LLMs and search engines.
-
-🐛 Fix: Missing Description Field UI
-• Fixed an issue where the changelog referenced a description field, but it was not visible in the admin UI unless specific settings were enabled.
-• Now shown whenever page-level llms.txt settings are active.
-
-= 8.1.4 =
-
-✨ New: ACF Template-Based Post Indexing
-• Posts using ACF-based templates (with custom fields and layouts) are now fully supported in the llms.txt generation process.
-• Ensures that even dynamically rendered content is included in the index file.
-
-🔍 Improvement: Post Type Indexing Summary
-• The admin interface now displays the total number of posts per type alongside how many have been indexed (e.g. “Posts (123 indexed of 1829)”).
-• Makes it easier to monitor indexing coverage and debug missing entries.
-
-= 8.1.3 =
-
-✨ New: Manual Generation Trigger for llms.txt
-    • Added a "Generate Now" option in the admin to manually trigger llms.txt file generation without waiting for scheduled cron jobs.
-    • Allows immediate regeneration for testing or urgent updates.
-
-🐛 Fix: WP Engine Root File Creation Issue
-    • Resolved an issue where llms.txt was generated in the uploads directory but not copied to the WordPress root on WP Engine-hosted sites.
-    • Improved file system handling to ensure compatibility with WP Engine’s direct FS method and restrictive environments.
-    • Includes fallback logic for reliable file movement and permission setting.
-
 = Older versions =
 
-Changelog entries for versions 8.1.2 and earlier have been condensed to keep this file within wp.org's length limit. The full version history is preserved in the plugin source. Contact the plugin authors if you need details on an older release.
+Changelog entries for versions 8.1.5 and earlier have been condensed to keep this file within wp.org's length limit. Older releases stay downloadable from the plugin's page on wordpress.org, and each one carries the changelog that was current when it shipped.
