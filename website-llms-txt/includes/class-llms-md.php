@@ -84,11 +84,8 @@ class LLMS_MD
                 <input type="file" name="md_file">
                 <?php if ( $md_url ) : ?>
                     <p><?php esc_html_e('Current:', 'website-llms-txt'); ?> <a href="<?php echo esc_url( $md_url ); ?>" target="_blank"><?php echo esc_html( basename( $md_url ) ); ?></a></p>
-                <?php endif; ?>
-                <?php if($md_url): ?>
-                    <button type="submit" name="delete_md_file" value="1" class="button button-secondary">
-                        <?php esc_html_e('Delete file', 'website-llms-txt'); ?>
-                    </button>
+                    <?php // A checkbox, not a submit button: the block editor drops submit buttons from the meta box save. ?>
+                    <p><label><input type="checkbox" name="delete_md_file" value="1" /> <?php esc_html_e('Delete this file when saving', 'website-llms-txt'); ?></label></p>
                 <?php endif; ?>
                 <hr style="margin: 15px 0;">
                 <p><strong><?php esc_html_e('Custom llms.txt text', 'website-llms-txt'); ?></strong></p>

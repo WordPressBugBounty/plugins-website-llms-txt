@@ -4,7 +4,7 @@ Tags: llm, ai, seo, rankmath, yoast
 Requires at least: 5.8
 Tested up to: 6.9.4
 Requires PHP: 7.2
-Stable tag: 8.6.2
+Stable tag: 8.6.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -101,6 +101,12 @@ No. The two plugins cannot be active on the same site. Both define a PHP class n
 
 
 == Changelog ==
+
+= 8.6.3 =
+
+🛠 Fixes
+
+• A page's uploaded Markdown file couldn't be removed in the block editor, because the Delete file button did nothing there. It's now a "Delete this file when saving" checkbox that works in both the block editor and the Classic Editor. Saving the page deletes the file and removes its link from llms.txt at the next update.
 
 = 8.6.2 =
 
