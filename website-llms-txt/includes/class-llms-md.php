@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class LLMS_MD
+class Website_LLMS_Txt_MD
 {
     public function __construct()
     {

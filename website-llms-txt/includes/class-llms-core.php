@@ -3,8 +3,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class LLMS_Core {
-    /** @var LLMS_Generator */
+class Website_LLMS_Txt_Core {
+    /** @var Website_LLMS_Txt_Generator */
     private $generator;
 
     /**
@@ -20,7 +20,7 @@ class LLMS_Core {
     /**
      * Post meta the site owner sets to assert that one post is publicly readable.
      *
-     * Same string as LLMS_Access::INCLUDE_META, and the two have to agree.
+     * Same string as Website_LLMS_Txt_Access::INCLUDE_META, and the two have to agree.
      */
     const INCLUDE_META = '_llmstxt_force_include';
 
@@ -40,7 +40,7 @@ class LLMS_Core {
 
     public function __construct()
     {
-        // NO register_activation_hook() here. See LLMS_Core::activate().
+        // NO register_activation_hook() here. See Website_LLMS_Txt_Core::activate().
 
         add_action('wp_initialize_site', array($this, 'on_new_site'), 10, 1);
 
@@ -127,11 +127,11 @@ class LLMS_Core {
 
         $this->generation_run = false;
 
-        if (!class_exists('LLMS_Access')) {
+        if (!class_exists('Website_LLMS_Txt_Access')) {
             return;
         }
 
-        $reasons = LLMS_Access::reasons();
+        $reasons = Website_LLMS_Txt_Access::reasons();
         if (!is_array($reasons)) {
             $reasons = array();
         }
@@ -145,7 +145,7 @@ class LLMS_Core {
         $summary = array(
             'time'       => time(),
             'precise'    => self::precise_access_enabled(),
-            'site_gated' => (bool) LLMS_Access::site_is_gated(),
+            'site_gated' => (bool) Website_LLMS_Txt_Access::site_is_gated(),
             'reasons'    => array_slice($reasons, 0, self::EXCLUDED_REASON_LIMIT),
             'truncated'  => (count($reasons) > self::EXCLUDED_REASON_LIMIT),
         );
@@ -156,7 +156,7 @@ class LLMS_Core {
     /**
      * Whether per post evaluation is turned on.
      *
-     * Reads the same option key with the same default as LLMS_Access::precise_access().
+     * Reads the same option key with the same default as Website_LLMS_Txt_Access::precise_access().
      *
      * @return bool
      */
@@ -319,7 +319,7 @@ class LLMS_Core {
      */
     public function add_include_meta_box($post_type, $post = null)
     {
-        if (!class_exists('LLMS_Access') || !is_object($post) || empty($post->ID)) {
+        if (!class_exists('Website_LLMS_Txt_Access') || !is_object($post) || empty($post->ID)) {
             return;
         }
 
@@ -343,14 +343,14 @@ class LLMS_Core {
             }
 
             // The cheap exit, and it is the one that has to stay cheap.
-            $gated = LLMS_Access::gated_post_types();
+            $gated = Website_LLMS_Txt_Access::gated_post_types();
             $reason = isset($gated[$post_type]) ? $gated[$post_type] : '';
-            if (!$gated && !LLMS_Access::site_is_gated() && !self::precise_access_enabled()) {
+            if (!$gated && !Website_LLMS_Txt_Access::site_is_gated() && !self::precise_access_enabled()) {
                 return;
             }
 
             // Ask the class about this one post rather than about its post type.
-            $verdict = LLMS_Access::filter_publicly_readable(array((int) $post->ID));
+            $verdict = Website_LLMS_Txt_Access::filter_publicly_readable(array((int) $post->ID));
             if (!empty($verdict[(int) $post->ID])) {
                 return;
             }
@@ -448,7 +448,7 @@ class LLMS_Core {
     }
 
     public function enqueue_banner_styles() {
-        wp_enqueue_style('llms-banner-styles', WEBSITE_LLMS_TXT_URL . 'admin/admin-banner.css', array(), WEBSITE_LLMS_TXT_VERSION);
+        wp_enqueue_style('website-llms-txt-banner', WEBSITE_LLMS_TXT_URL . 'admin/admin-banner.css', array(), WEBSITE_LLMS_TXT_VERSION);
     }
 
     public function render_vk_banner() {
@@ -510,8 +510,8 @@ class LLMS_Core {
     }
 
     public function enqueue_notice_script() {
-        wp_enqueue_script('llms-notice-script', WEBSITE_LLMS_TXT_URL . 'admin/notice-dismiss.js', array('jquery'), WEBSITE_LLMS_TXT_VERSION, true);
-        wp_localize_script('llms-notice-script', 'llmsNoticeAjax', array(
+        wp_enqueue_script('website-llms-txt-notice', WEBSITE_LLMS_TXT_URL . 'admin/notice-dismiss.js', array('jquery'), WEBSITE_LLMS_TXT_VERSION, true);
+        wp_localize_script('website-llms-txt-notice', 'llmsNoticeAjax', array(
             'ajax_url' => admin_url('admin-ajax.php'),
             'nonce'    => wp_create_nonce('llms_dismiss_notice')
         ));
@@ -534,7 +534,7 @@ class LLMS_Core {
     public function init() {
         $this->create_post_type();
         require_once WEBSITE_LLMS_TXT_DIR . 'includes/class-llms-generator.php';
-        $this->generator = new LLMS_Generator();
+        $this->generator = new Website_LLMS_Txt_Generator();
 
         $this->add_rewrite_rule();
         add_filter('query_vars', array($this, 'add_query_vars'));
@@ -730,12 +730,12 @@ class LLMS_Core {
 
         wp_enqueue_script('jquery-ui-sortable');
 
-        wp_enqueue_style('llms-admin-styles', WEBSITE_LLMS_TXT_URL . 'admin/admin-styles.css', array('dashicons'), WEBSITE_LLMS_TXT_VERSION);
-        wp_enqueue_script('llms-admin-script', WEBSITE_LLMS_TXT_URL . 'admin/admin-script.js', array('jquery', 'jquery-ui-sortable'), WEBSITE_LLMS_TXT_VERSION, true);
-        wp_localize_script('llms-admin-script', 'LLMS_GEN', [
+        wp_enqueue_style('website-llms-txt-admin', WEBSITE_LLMS_TXT_URL . 'admin/admin-styles.css', array('dashicons'), WEBSITE_LLMS_TXT_VERSION);
+        wp_enqueue_script('website-llms-txt-admin', WEBSITE_LLMS_TXT_URL . 'admin/admin-script.js', array('jquery', 'jquery-ui-sortable'), WEBSITE_LLMS_TXT_VERSION, true);
+        wp_localize_script('website-llms-txt-admin', 'LLMS_GEN', [
             'nonce' => wp_create_nonce('llms_gen_nonce'),
         ]);
-        wp_localize_script('llms-admin-script', 'LLMS_VK', [
+        wp_localize_script('website-llms-txt-admin', 'LLMS_VK', [
             'nonce' => wp_create_nonce('vk_connect_nonce'),
         ]);
     }

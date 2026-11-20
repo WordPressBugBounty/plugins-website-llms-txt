@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
  *
  * See docs/internals-class-llms-db.md for the ladder and lifecycle invariants.
  */
-class LLMS_DB
+class Website_LLMS_Txt_DB
 {
     /**
      * Running the step twice at the same time produces the same result as
@@ -215,7 +215,7 @@ class LLMS_DB
         }
 
         $lock_name = static::option_name() . '_step_' . (int) $version;
-        $token     = LLMS_Lock::acquire($lock_name);
+        $token     = Website_LLMS_Txt_Lock::acquire($lock_name);
 
         if (false === $token) {
             return false;
@@ -234,7 +234,7 @@ class LLMS_DB
         } finally {
             // By identity, not by the token we started with: a step that
             // refreshed its lease holds a row whose value has moved on.
-            $still_held = LLMS_Lock::release_identity($lock_name, $token);
+            $still_held = Website_LLMS_Txt_Lock::release_identity($lock_name, $token);
         }
 
         if (!$ran || !$still_held) {
@@ -1366,7 +1366,7 @@ class LLMS_DB
         // Serialised. A request that cannot take the lease does nothing and
         // records nothing, so this is not a failure state.
         $lock  = static::artifact_lock_name();
-        $token = LLMS_Lock::acquire($lock);
+        $token = Website_LLMS_Txt_Lock::acquire($lock);
 
         if (false === $token) {
             return false;
@@ -1378,7 +1378,7 @@ class LLMS_DB
             static::record_condition('artifact_cleanup_threw', 0, get_class($e) . ': ' . $e->getMessage());
             $cleaned = false;
         } finally {
-            LLMS_Lock::release_identity($lock, $token);
+            Website_LLMS_Txt_Lock::release_identity($lock, $token);
         }
 
         return $cleaned;
@@ -1401,11 +1401,11 @@ class LLMS_DB
      */
     protected static function generation_in_flight()
     {
-        if (!class_exists('LLMS_Lock')) {
+        if (!class_exists('Website_LLMS_Txt_Lock')) {
             return false;
         }
 
-        $held = LLMS_Lock::held_token(static::generation_lock_name());
+        $held = Website_LLMS_Txt_Lock::held_token(static::generation_lock_name());
 
         if (!is_string($held)) {
             return false;
@@ -1420,8 +1420,8 @@ class LLMS_DB
         $stamped = (int) $parts[0];
 
         // Further ahead than the threshold is a row nobody will release, not
-        // clock skew, and LLMS_Lock::is_stale() agrees.
-        if ($stamped > (time() + LLMS_Lock::STALE_AFTER)) {
+        // clock skew, and Website_LLMS_Txt_Lock::is_stale() agrees.
+        if ($stamped > (time() + Website_LLMS_Txt_Lock::STALE_AFTER)) {
             return false;
         }
 
@@ -1429,13 +1429,13 @@ class LLMS_DB
 
         // A future stamp inside the threshold is clock skew between two nodes;
         // the age is negative there, so it reads as in flight, which it is.
-        return ($age <= LLMS_Lock::STALE_AFTER);
+        return ($age <= Website_LLMS_Txt_Lock::STALE_AFTER);
     }
 
     /**
      * Lease name the generator takes for a run.
      *
-     * LLMS_Generator::$lock_name has to match.
+     * Website_LLMS_Txt_Generator::$lock_name has to match.
      *
      * @return string
      */

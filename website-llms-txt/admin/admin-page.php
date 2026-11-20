@@ -106,15 +106,15 @@ if (isset($_GET['settings-updated']) &&
 }
 
 // The record is what the last generation left out; the live read below is what would be left out now. See docs/internals-bootstrap-and-admin.md.
-$llms_excluded = get_option(LLMS_Core::EXCLUDED_OPTION);
+$llms_excluded = get_option(Website_LLMS_Txt_Core::EXCLUDED_OPTION);
 $llms_excluded = is_array($llms_excluded) ? $llms_excluded : array();
-$llms_rows = LLMS_Core::excluded_summary_rows($llms_excluded);
+$llms_rows = Website_LLMS_Txt_Core::excluded_summary_rows($llms_excluded);
 
 $llms_live_types = array();
 $llms_live_site_gated = false;
-if (class_exists('LLMS_Access')) {
-    $llms_live_types = LLMS_Access::gated_post_types();
-    $llms_live_site_gated = LLMS_Access::site_is_gated();
+if (class_exists('Website_LLMS_Txt_Access')) {
+    $llms_live_types = Website_LLMS_Txt_Access::gated_post_types();
+    $llms_live_site_gated = Website_LLMS_Txt_Access::site_is_gated();
 }
 
 $llms_live_by_reason = array();
@@ -123,7 +123,7 @@ foreach ($llms_live_types as $llms_type => $llms_reason) {
     $llms_live_by_reason[$llms_reason][] = ($llms_obj && isset($llms_obj->labels->name)) ? $llms_obj->labels->name : $llms_type;
 }
 
-$llms_precise_on = LLMS_Core::precise_access_enabled();
+$llms_precise_on = Website_LLMS_Txt_Core::precise_access_enabled();
 
 // Advanced only by a generation that finished, unlike the record above, which an attempt writes.
 $llms_last_generated = (int) get_option('llms_last_generated');
@@ -133,15 +133,15 @@ $llms_record_unfinished = ($llms_record_time > 0 && $llms_record_time > $llms_la
 // The recorded condition is re-checked against the table rather than trusted. See docs/internals-bootstrap-and-admin.md.
 $llms_db_condition = get_option('llms_db_condition');
 $llms_db_condition = is_array($llms_db_condition) ? $llms_db_condition : array();
-$llms_db_installed = class_exists('LLMS_DB') ? LLMS_DB::installed_version() : 0;
+$llms_db_installed = class_exists('Website_LLMS_Txt_DB') ? Website_LLMS_Txt_DB::installed_version() : 0;
 $llms_db_target = defined('LLMS_DB_VERSION') ? (int) LLMS_DB_VERSION : 0;
 $llms_table_missing = !$wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table)));
 $llms_db_behind = ($llms_db_target > 0 && $llms_db_installed < $llms_db_target);
 
 $llms_schema_incomplete = false;
 $llms_schema_missing = array();
-if (!$llms_table_missing && class_exists('LLMS_DB') && method_exists('LLMS_DB', 'schema_status')) {
-    $llms_schema = LLMS_DB::schema_status();
+if (!$llms_table_missing && class_exists('Website_LLMS_Txt_DB') && method_exists('Website_LLMS_Txt_DB', 'schema_status')) {
+    $llms_schema = Website_LLMS_Txt_DB::schema_status();
     if (is_array($llms_schema)) {
         if (isset($llms_schema['version'])) {
             $llms_db_installed = (int) $llms_schema['version'];
@@ -164,12 +164,12 @@ if (!$llms_table_missing && class_exists('LLMS_DB') && method_exists('LLMS_DB', 
 $llms_db_trouble = ($llms_table_missing || $llms_db_behind || $llms_schema_incomplete || !empty($llms_db_condition));
 
 // Its own option, never llms_db_condition, which five places clear whenever the schema looks healthy. See docs/internals-bootstrap-and-admin.md.
-$llms_artifact_block = (class_exists('LLMS_DB') && method_exists('LLMS_DB', 'artifact_block'))
-    ? LLMS_DB::artifact_block()
+$llms_artifact_block = (class_exists('Website_LLMS_Txt_DB') && method_exists('Website_LLMS_Txt_DB', 'artifact_block'))
+    ? Website_LLMS_Txt_DB::artifact_block()
     : null;
 
-$llms_artifact_cycling = (class_exists('LLMS_DB') && method_exists('LLMS_DB', 'artifact_cycling'))
-    ? LLMS_DB::artifact_cycling()
+$llms_artifact_cycling = (class_exists('Website_LLMS_Txt_DB') && method_exists('Website_LLMS_Txt_DB', 'artifact_cycling'))
+    ? Website_LLMS_Txt_DB::artifact_cycling()
     : null;
 ?>
 

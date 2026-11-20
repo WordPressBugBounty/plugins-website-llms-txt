@@ -4,7 +4,7 @@ Tags: llm, ai, seo, rankmath, yoast
 Requires at least: 5.8
 Tested up to: 6.9.4
 Requires PHP: 7.2
-Stable tag: 8.6.3
+Stable tag: 8.6.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,10 +97,20 @@ Yes. On a network-activated install, each subsite gets its own rewrite rules, an
 On a very large network, activate from the command line. Network activation clears each site’s stored rewrite rules so every site rebuilds its own, which costs a few milliseconds per site. On networks of several thousand sites that can run past PHP’s time limit in wp-admin, and `wp plugin activate website-llms-txt --network` has no such limit.
 
 = Does it work with LifterLMS? =
-No. The two plugins cannot be active on the same site. Both define a PHP class named `LLMS_Generator`, so WordPress stops with a fatal error when the second one loads. This is long-standing and applies to earlier versions too, in both directions. Renaming our class is planned for a future release.
+Yes, since 8.6.4. Earlier versions shared a PHP class name with LifterLMS, which broke course cloning and course import in LifterLMS. Because LifterLMS restricts content to members, your posts and pages are left out of llms.txt by default, as on any site with a membership plugin. You can include individual posts and pages from the editor.
+
+= Can I run it alongside another llms.txt plugin? =
+Use one. Every llms.txt plugin writes the same file at the same address, so two of them overwrite each other's work. Before 8.6.4, activating this plugin next to LLMs.txt and LLMs-Full.txt Generator also took the site down with a fatal error.
 
 
 == Changelog ==
+
+= 8.6.4 =
+
+🛠 Fixes
+
+• On a site running LLMs.txt and LLMs-Full.txt Generator, activating this plugin took the whole site down with the error "Cannot redeclare class LLMS_Generator". Both plugins used that class name. Every class in this plugin now has a name of its own, so the two can be active together without an error.
+• With LifterLMS active, cloning or importing a course in LifterLMS failed with a fatal error, because LifterLMS has a class with the same name. Both work again. This plugin's settings page also picked up LifterLMS's admin stylesheet in place of its own, and now loads its own.
 
 = 8.6.3 =
 
@@ -402,23 +412,6 @@ Result:
 • Ensures that items set to Hidden, Shop only, or Search results only do not appear in the generated llms.txt file.
 • Aligns llms.txt output with WooCommerce visibility rules for better consistency and control.
 
-= 8.1.7 =
-
-🐞 Fixed: XML Sitemap Stylesheet Issues
-• Fixed an issue where llms-sitemap.xml displayed a blank page in Chrome/Edge or the error Parsing an XSLT stylesheet failed in Firefox.
-• Added a check to ensure the stylesheet file (main-sitemap.xsl) exists before including it. If missing, the XML now loads correctly without the XSL.
-• Improved cross-browser compatibility for displaying XML sitemaps.
-
-✨ New: Post Type Customization in llms.txt
-• Added support for customizing post type display names in the llms.txt file.
-• Developers can now provide more descriptive or human-friendly titles for each custom post type section, improving clarity for both search engines and users.
-
-= 8.1.6 =
-
-🛠 Improved: Extensibility & Performance
-• Added filter llms_generator_get_post_meta_description to make it easier to extend or replace the logic for retrieving page/post descriptions (e.g. integrating with Yoast, RankMath, or custom SEO functions).
-• Added new filter to control which database index/field is used when building the llms.txt file, giving developers more flexibility for performance tuning and custom setups.
-
 = Older versions =
 
-Changelog entries for versions 8.1.5 and earlier have been condensed to keep this file within wp.org's length limit. Older releases stay downloadable from the plugin's page on wordpress.org, and each one carries the changelog that was current when it shipped.
+Changelog entries for versions 8.1.7 and earlier have been condensed to keep this file within wp.org's length limit. Older releases stay downloadable from the plugin's page on wordpress.org, and each one carries the changelog that was current when it shipped.

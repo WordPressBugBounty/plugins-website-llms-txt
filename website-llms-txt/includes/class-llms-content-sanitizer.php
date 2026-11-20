@@ -37,7 +37,7 @@ if (!defined('ABSPATH')) {
  *
  * Details in docs/internals-content-sanitizer.md.
  */
-class LLMS_Content_Sanitizer
+class Website_LLMS_Txt_Content_Sanitizer
 {
     /** Raw post_content: expansion runs. */
     const PROFILE_FULL = 'full';

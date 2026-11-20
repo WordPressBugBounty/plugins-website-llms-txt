@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
  * A mutual exclusion lock decided by the database, not by PHP.
  * See docs/internals-core-and-lock.md.
  */
-class LLMS_Lock
+class Website_LLMS_Txt_Lock
 {
     /**
      * Seconds after which a held lock is treated as abandoned.

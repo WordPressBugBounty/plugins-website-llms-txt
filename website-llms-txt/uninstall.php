@@ -25,7 +25,7 @@ delete_option('vk_connected_email');
 delete_option('vk_summary_data');
 delete_transient('vk_summary_fresh');
 
-// This pattern tracks LLMS_DB::option_name() . '_step_' . N and has to change if that does.
+// This pattern tracks Website_LLMS_Txt_DB::option_name() . '_step_' . N and has to change if that does.
 global $wpdb;
 $wpdb->query($wpdb->prepare(
     "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",

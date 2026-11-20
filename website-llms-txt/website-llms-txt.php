@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Website LLMs.txt
  * Description: Generates and manages an llms.txt file, a structured, AI-ready index that helps large language models like ChatGPT, Claude, and Perplexity understand your site's most important content.
- * Version: 8.6.3
+ * Version: 8.6.4
  * Author: Ryan Howard
  * Author URI: https://completeseo.com/author/ryan-howard/
  * Text Domain: website-llms-txt
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Renamed from LLMS_VERSION, which collides with LifterLMS; see docs/internals-bootstrap-and-admin.md.
-define('WEBSITE_LLMS_TXT_VERSION', '8.6.3');
+define('WEBSITE_LLMS_TXT_VERSION', '8.6.4');
 define('LLMS_DB_VERSION', '3');
 
 define('WEBSITE_LLMS_TXT_FILE', __FILE__);
@@ -34,10 +34,10 @@ require_once WEBSITE_LLMS_TXT_DIR . 'includes/class-llms-cache-manager.php';
 require_once WEBSITE_LLMS_TXT_DIR . 'includes/class-llms-visibilitykit.php';
 
 function llms_init() {
-    new LLMS_MD();
-    new LLMS_Core();
-    new LLMS_Cache_Manager();
-    new LLMS_VisibilityKit();
+    new Website_LLMS_Txt_MD();
+    new Website_LLMS_Txt_Core();
+    new Website_LLMS_Txt_Cache_Manager();
+    new Website_LLMS_Txt_VisibilityKit();
 }
 
 add_action('plugins_loaded', 'llms_init');
@@ -164,8 +164,8 @@ function llms_delete_generated_files(&$survivors = null) {
     return $deleted;
 }
 
-// At file scope, not in LLMS_Core::__construct(); see docs/internals-bootstrap-and-admin.md.
-register_activation_hook(__FILE__, array('LLMS_Core', 'activate'));
+// At file scope, not in Website_LLMS_Txt_Core::__construct(); see docs/internals-bootstrap-and-admin.md.
+register_activation_hook(__FILE__, array('Website_LLMS_Txt_Core', 'activate'));
 
 register_deactivation_hook(__FILE__, function() {
     wp_clear_scheduled_hook('llms_update_llms_file_cron');
@@ -190,15 +190,15 @@ function llms_maybe_rebuild_generated_file() {
         return;
     }
 
-    if (!class_exists('LLMS_DB') || !LLMS_DB::rebuild_pending()) {
+    if (!class_exists('Website_LLMS_Txt_DB') || !Website_LLMS_Txt_DB::rebuild_pending()) {
         return;
     }
 
-    if (LLMS_DB::LIFECYCLE_OWED !== LLMS_DB::lifecycle_state()) {
+    if (Website_LLMS_Txt_DB::LIFECYCLE_OWED !== Website_LLMS_Txt_DB::lifecycle_state()) {
         return;
     }
 
-    if (!LLMS_DB::claim_rebuild_attempt()) {
+    if (!Website_LLMS_Txt_DB::claim_rebuild_attempt()) {
         return;
     }
 
@@ -219,7 +219,7 @@ function llms_maybe_rebuild_generated_file() {
     }
 
     // Only a rebuild that produced a document makes the scheduled event redundant.
-    if (!LLMS_DB::rebuild_pending()) {
+    if (!Website_LLMS_Txt_DB::rebuild_pending()) {
         wp_clear_scheduled_hook('llms_update_llms_file_cron');
     }
 }

@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-final class LLMS_Access {
+final class Website_LLMS_Txt_Access {
 
     /**
      * Bytes of meta_value the candidate query returns per row.

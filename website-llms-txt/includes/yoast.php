@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class LLMS_Yoast_Integration {
+class Website_LLMS_Txt_Yoast_Integration {
     private function __construct() {
         add_action('init', array($this, 'add_rewrite_rules'), 1);
         add_action('init', array($this, 'maybe_generate_sitemap'), 999);
@@ -141,4 +141,4 @@ class LLMS_Yoast_Integration {
     }
 }
 
-LLMS_Yoast_Integration::get_instance();
+Website_LLMS_Txt_Yoast_Integration::get_instance();

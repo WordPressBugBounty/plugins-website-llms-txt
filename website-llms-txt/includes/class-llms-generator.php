@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
 require_once WEBSITE_LLMS_TXT_DIR . 'includes/class-llms-content-cleaner.php';
 require_once WEBSITE_LLMS_TXT_DIR . 'includes/class-llms-content-sanitizer.php';
 
-class LLMS_Generator
+class Website_LLMS_Txt_Generator
 {
     private $settings;
     private $content_cleaner;
@@ -89,7 +89,7 @@ class LLMS_Generator
             $this->settings['post_types'] = $llms_settings_defaults['post_types'];
         }
 
-        $this->content_cleaner = new LLMS_Content_Cleaner();
+        $this->content_cleaner = new Website_LLMS_Txt_Content_Cleaner();
 
         $this->init_filesystem();
 
@@ -170,7 +170,7 @@ class LLMS_Generator
         // Rendered markup, so TEXT: nothing here is expanded again. This write bypasses
         // handle_post_update() entirely, which is why it sanitises for itself.
         $text = $this->clean_html_text(
-            LLMS_Content_Sanitizer::sanitize( $html, LLMS_Content_Sanitizer::PROFILE_TEXT )
+            Website_LLMS_Txt_Content_Sanitizer::sanitize( $html, Website_LLMS_Txt_Content_Sanitizer::PROFILE_TEXT )
         );
 
         $table = $wpdb->prefix . 'llms_txt_cache';
@@ -205,7 +205,7 @@ class LLMS_Generator
 
     public function llms_create_txt_cache_table_if_not_exists()
     {
-        LLMS_DB::maybe_upgrade();
+        Website_LLMS_Txt_DB::maybe_upgrade();
     }
 
     public function llms_maybe_create_ai_sitemap_page()
@@ -479,11 +479,11 @@ class LLMS_Generator
             return array();
         }
 
-        if (!class_exists('LLMS_Access')) {
+        if (!class_exists('Website_LLMS_Txt_Access')) {
             return $out;
         }
 
-        $verdict = LLMS_Access::filter_publicly_readable(array_keys($out));
+        $verdict = Website_LLMS_Txt_Access::filter_publicly_readable(array_keys($out));
         foreach ($out as $id => $unused) {
             $out[$id] = !empty($verdict[$id]);
         }
@@ -499,11 +499,11 @@ class LLMS_Generator
      */
     private function defer_empty_headings()
     {
-        if (!class_exists('LLMS_Access')) {
+        if (!class_exists('Website_LLMS_Txt_Access')) {
             return true;
         }
 
-        return LLMS_Access::site_is_gated() || (bool) LLMS_Access::gated_post_types();
+        return Website_LLMS_Txt_Access::site_is_gated() || (bool) Website_LLMS_Txt_Access::gated_post_types();
     }
 
     public function generate_content()
@@ -556,7 +556,7 @@ class LLMS_Generator
      * The non-shortcode tail of the old remove_shortcodes(): forms, style, script,
      * invisible characters, entities, whitespace, tags.
      *
-     * It no longer strips brackets. LLMS_Content_Sanitizer has already decided which
+     * It no longer strips brackets. Website_LLMS_Txt_Content_Sanitizer has already decided which
      * ones are gates, and a blanket strip here would delete the literals it restored.
      *
      * @param string $content
@@ -927,13 +927,13 @@ class LLMS_Generator
 
             // the_content runs do_shortcode as whoever triggered the run, so this runs
             // as user 0 with the guard behind it, then is sanitised as TEXT, once.
-            $expanded = LLMS_Content_Sanitizer::as_anonymous_guarded(function () use ($description) {
+            $expanded = Website_LLMS_Txt_Content_Sanitizer::as_anonymous_guarded(function () use ($description) {
                 return apply_filters('the_content', $description);
             });
 
-            $description = LLMS_Content_Sanitizer::sanitize(
+            $description = Website_LLMS_Txt_Content_Sanitizer::sanitize(
                 str_replace(']]>', ']]&gt;', (string) $expanded),
-                LLMS_Content_Sanitizer::PROFILE_TEXT
+                Website_LLMS_Txt_Content_Sanitizer::PROFILE_TEXT
             );
 
             $description = $this->remove_shortcodes($description);
@@ -966,7 +966,7 @@ class LLMS_Generator
         }
 
         // Already rendered by whichever SEO plugin produced it, so TEXT, not FULL.
-        return LLMS_Content_Sanitizer::sanitize($meta_description, LLMS_Content_Sanitizer::PROFILE_TEXT);
+        return Website_LLMS_Txt_Content_Sanitizer::sanitize($meta_description, Website_LLMS_Txt_Content_Sanitizer::PROFILE_TEXT);
     }
 
     /**
@@ -1015,8 +1015,8 @@ class LLMS_Generator
 
         $this->remove_generated_files($reset_paths);
 
-        if (class_exists('LLMS_DB')) {
-            LLMS_DB::note_document_absent();
+        if (class_exists('Website_LLMS_Txt_DB')) {
+            Website_LLMS_Txt_DB::note_document_absent();
         }
 
         $wpdb->query( "TRUNCATE TABLE {$table_cache}" );
@@ -1190,11 +1190,11 @@ class LLMS_Generator
             if($this->settings['include_excerpts']) {
                 // get_the_excerpt runs the_content when post_excerpt is empty, so the
                 // source read happens as user 0 and the result is sanitised once.
-                $fallback_source = LLMS_Content_Sanitizer::as_anonymous_guarded(function () use ($post) {
+                $fallback_source = Website_LLMS_Txt_Content_Sanitizer::as_anonymous_guarded(function () use ($post) {
                     return apply_filters('get_the_excerpt', $post->post_excerpt, $post) ?: get_the_content(null, false, $post);
                 });
 
-                $fallback_content = LLMS_Content_Sanitizer::sanitize((string) $fallback_source, LLMS_Content_Sanitizer::PROFILE_FULL);
+                $fallback_content = Website_LLMS_Txt_Content_Sanitizer::sanitize((string) $fallback_source, Website_LLMS_Txt_Content_Sanitizer::PROFILE_FULL);
                 $fallback_content = $this->remove_shortcodes($fallback_content);
                 $fallback_content = $this->content_cleaner->clean($fallback_content);
                 $description = wp_trim_words(wp_strip_all_tags($fallback_content), 20, '...');
@@ -1286,20 +1286,20 @@ class LLMS_Generator
 
         // The author's own excerpt field, already plain text: TEXT, and once.
         $excerpts = $this->remove_shortcodes(
-            LLMS_Content_Sanitizer::sanitize((string) $post->post_excerpt, LLMS_Content_Sanitizer::PROFILE_TEXT)
+            Website_LLMS_Txt_Content_Sanitizer::sanitize((string) $post->post_excerpt, Website_LLMS_Txt_Content_Sanitizer::PROFILE_TEXT)
         );
 
         $custom_txt = wp_kses_post(get_post_meta($post->ID, '_llmstxt_custom_note', true));
         if($custom_txt) {
             // Owner authored, so its legitimate shortcodes still expand: FULL.
-            $content = LLMS_Content_Sanitizer::sanitize($custom_txt, LLMS_Content_Sanitizer::PROFILE_FULL);
+            $content = Website_LLMS_Txt_Content_Sanitizer::sanitize($custom_txt, Website_LLMS_Txt_Content_Sanitizer::PROFILE_FULL);
         } else {
             // The buffer stays: a shortcode that echoes instead of returning would
             // otherwise print into whatever request triggered the save.
             ob_start();
             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Output is captured via ob_get_clean() for further processing, not sent to the browser.
             echo $this->content_cleaner->clean($this->remove_emojis($this->remove_shortcodes(
-                LLMS_Content_Sanitizer::sanitize((string) get_the_content(null, false, $post), LLMS_Content_Sanitizer::PROFILE_FULL)
+                Website_LLMS_Txt_Content_Sanitizer::sanitize((string) get_the_content(null, false, $post), Website_LLMS_Txt_Content_Sanitizer::PROFILE_FULL)
             )));
             $content = ob_get_clean();
         }
@@ -1404,11 +1404,11 @@ class LLMS_Generator
         $at = ('' === $before) ? false : strpos($after, $before);
 
         if (false === $at) {
-            return LLMS_Content_Sanitizer::sanitize($after, LLMS_Content_Sanitizer::PROFILE_FULL);
+            return Website_LLMS_Txt_Content_Sanitizer::sanitize($after, Website_LLMS_Txt_Content_Sanitizer::PROFILE_FULL);
         }
 
-        $head = LLMS_Content_Sanitizer::sanitize(substr($after, 0, $at), LLMS_Content_Sanitizer::PROFILE_FULL);
-        $tail = LLMS_Content_Sanitizer::sanitize(substr($after, $at + strlen($before)), LLMS_Content_Sanitizer::PROFILE_FULL);
+        $head = Website_LLMS_Txt_Content_Sanitizer::sanitize(substr($after, 0, $at), Website_LLMS_Txt_Content_Sanitizer::PROFILE_FULL);
+        $tail = Website_LLMS_Txt_Content_Sanitizer::sanitize(substr($after, $at + strlen($before)), Website_LLMS_Txt_Content_Sanitizer::PROFILE_FULL);
 
         return $head . $before . $tail;
     }
@@ -1599,8 +1599,8 @@ class LLMS_Generator
         }
 
         $token = '';
-        if (class_exists('LLMS_Lock')) {
-            $acquired = LLMS_Lock::acquire($this->lock_name);
+        if (class_exists('Website_LLMS_Txt_Lock')) {
+            $acquired = Website_LLMS_Txt_Lock::acquire($this->lock_name);
             if (false === $acquired) {
                 if (defined('WP_CLI') && WP_CLI) {
                     \WP_CLI::log('Another generation holds the lock, nothing to do');
@@ -1673,19 +1673,19 @@ class LLMS_Generator
 
         if ($complete) {
             // The stamp first, with nothing between it and the promote: see docs/internals-class-llms-generator.md.
-            if (class_exists('LLMS_DB')) {
-                LLMS_DB::note_document_promoted();
+            if (class_exists('Website_LLMS_Txt_DB')) {
+                Website_LLMS_Txt_DB::note_document_promoted();
             }
 
             update_option('llms_last_generated', time(), false);
-        } elseif (!$this->lock_lost && class_exists('LLMS_DB')) {
-            LLMS_DB::note_document_absent();
+        } elseif (!$this->lock_lost && class_exists('Website_LLMS_Txt_DB')) {
+            Website_LLMS_Txt_DB::note_document_absent();
         }
 
         // Disarmed here, before anything below runs third party code: see docs/internals-class-llms-generator.md.
         $this->generation_armed = false;
 
-        $core = new LLMS_Core();
+        $core = new Website_LLMS_Txt_Core();
         $existing_post = $core->get_llms_post();
 
         $post_data = array(
@@ -1706,8 +1706,8 @@ class LLMS_Generator
             \WP_CLI::log('Clear cache');
         }
 
-        if ('' !== $this->lock_token && class_exists('LLMS_Lock')) {
-            LLMS_Lock::release_identity($this->lock_name, $this->lock_token);
+        if ('' !== $this->lock_token && class_exists('Website_LLMS_Txt_Lock')) {
+            Website_LLMS_Txt_Lock::release_identity($this->lock_name, $this->lock_token);
             $this->lock_token = '';
         }
 
@@ -1724,8 +1724,8 @@ class LLMS_Generator
      */
     private function rearm_owed_rebuild()
     {
-        if (class_exists('LLMS_DB')) {
-            LLMS_DB::ensure_rebuild_scheduled();
+        if (class_exists('Website_LLMS_Txt_DB')) {
+            Website_LLMS_Txt_DB::ensure_rebuild_scheduled();
         }
     }
 
@@ -1772,15 +1772,15 @@ class LLMS_Generator
                 $this->generation_armed = false;
                 $this->remove_generated_files($this->shutdown_remove);
 
-                if (class_exists('LLMS_DB')) {
-                    LLMS_DB::note_document_absent();
+                if (class_exists('Website_LLMS_Txt_DB')) {
+                    Website_LLMS_Txt_DB::note_document_absent();
                 }
             }
 
             $this->running = false;
 
-            if ('' !== $this->lock_token && class_exists('LLMS_Lock')) {
-                LLMS_Lock::release_identity($this->lock_name, $this->lock_token);
+            if ('' !== $this->lock_token && class_exists('Website_LLMS_Txt_Lock')) {
+                Website_LLMS_Txt_Lock::release_identity($this->lock_name, $this->lock_token);
                 $this->lock_token = '';
             }
         } catch (\Throwable $e) {
@@ -1856,11 +1856,11 @@ class LLMS_Generator
      */
     private function refresh_lock()
     {
-        if ('' === $this->lock_token || !class_exists('LLMS_Lock')) {
+        if ('' === $this->lock_token || !class_exists('Website_LLMS_Txt_Lock')) {
             return;
         }
 
-        $refreshed = LLMS_Lock::refresh($this->lock_name, $this->lock_token);
+        $refreshed = Website_LLMS_Txt_Lock::refresh($this->lock_name, $this->lock_token);
 
         if (false === $refreshed) {
             $this->lock_token = '';

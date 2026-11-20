@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class LLMS_Cache_Manager {
+class Website_LLMS_Txt_Cache_Manager {
     /**
      * Initialize cache management
      */

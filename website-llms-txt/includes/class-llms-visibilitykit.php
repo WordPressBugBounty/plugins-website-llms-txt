@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class LLMS_VisibilityKit
+class Website_LLMS_Txt_VisibilityKit
 {
     public function __construct()
     {

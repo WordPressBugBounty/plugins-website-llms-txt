@@ -8,7 +8,7 @@ use RankMath\Sitemap\Providers\Provider;
 /**
  * LLMS sitemap provider.
  */
-class LLMS_Sitemap_Provider implements Provider
+class Website_LLMS_Txt_Sitemap_Provider implements Provider
 {
     /**
      * Check if provider supports given sitemap type.

@@ -9,12 +9,12 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class LLMS_Content_Cleaner {
+class Website_LLMS_Txt_Content_Cleaner {
     /**
      * List of page builder patterns to clean
      *
      * Every shortcode and block delimiter pattern that used to be here is gone. They
-     * are LLMS_Content_Sanitizer's job now, and two of them were destructive: see
+     * are Website_LLMS_Txt_Content_Sanitizer's job now, and two of them were destructive: see
      * docs/internals-content-sanitizer.md.
      */
     private $builder_patterns = array(
@@ -41,7 +41,7 @@ class LLMS_Content_Cleaner {
     /**
      * Clean content from a post
      *
-     * Expansion and shortcode removal happen once, in LLMS_Content_Sanitizer, before
+     * Expansion and shortcode removal happen once, in Website_LLMS_Txt_Content_Sanitizer, before
      * anything reaches this class. Nothing here may reintroduce either.
      *
      * @param string $content The raw post content
