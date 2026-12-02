@@ -2,9 +2,9 @@
 Contributors: ryhowa, samsonovteamwork
 Tags: llm, ai, seo, rankmath, yoast
 Requires at least: 5.8
-Tested up to: 6.9.4
+Tested up to: 7.2
 Requires PHP: 7.2
-Stable tag: 8.6.4
+Stable tag: 8.6.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -104,6 +104,15 @@ Use one. Every llms.txt plugin writes the same file at the same address, so two 
 
 
 == Changelog ==
+
+= 8.6.5 =
+
+🛠 Fixes
+
+• With detailed content, excerpts, taxonomies, or meta turned on, llms.txt had a stray "#" line above "# Detailed Content", and Detailed Content was a second top-level heading. Your site title is now the file's only top-level heading. Detailed Content is a section under it, and the post types in it sit one level below that.
+• If your site has a page at /ai-sitemap/, its "Learn more" link was written as a heading above your site title. It's now a quoted line under your description, so the title comes first.
+
+The file picks up the change the next time it updates. To see it right away, use Generate now.
 
 = 8.6.4 =
 
@@ -405,13 +414,6 @@ Result:
 ✨ Enhancement: Admin Panel UX
 • Added a progress bar for the “Generate Now” process in the admin panel for better visibility of ongoing tasks.
 
-= 8.1.8 =
-
-✨ Improvement: Hidden Posts Exclusion
-• Posts and products marked with WooCommerce catalog visibility settings “exclude-from-catalog” or “exclude-from-search” are now excluded from being listed in llms.txt.
-• Ensures that items set to Hidden, Shop only, or Search results only do not appear in the generated llms.txt file.
-• Aligns llms.txt output with WooCommerce visibility rules for better consistency and control.
-
 = Older versions =
 
-Changelog entries for versions 8.1.7 and earlier have been condensed to keep this file within wp.org's length limit. Older releases stay downloadable from the plugin's page on wordpress.org, and each one carries the changelog that was current when it shipped.
+Changelog entries for versions 8.1.8 and earlier have been condensed to keep this file within wp.org's length limit. Older releases stay downloadable from the plugin's page on wordpress.org, and each one carries the changelog that was current when it shipped.

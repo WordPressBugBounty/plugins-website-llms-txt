@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Website LLMs.txt
  * Description: Generates and manages an llms.txt file, a structured, AI-ready index that helps large language models like ChatGPT, Claude, and Perplexity understand your site's most important content.
- * Version: 8.6.4
+ * Version: 8.6.5
  * Author: Ryan Howard
  * Author URI: https://completeseo.com/author/ryan-howard/
  * Text Domain: website-llms-txt
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Renamed from LLMS_VERSION, which collides with LifterLMS; see docs/internals-bootstrap-and-admin.md.
-define('WEBSITE_LLMS_TXT_VERSION', '8.6.4');
+define('WEBSITE_LLMS_TXT_VERSION', '8.6.5');
 define('LLMS_DB_VERSION', '3');
 
 define('WEBSITE_LLMS_TXT_FILE', __FILE__);

@@ -536,9 +536,6 @@ class Website_LLMS_Txt_Generator
         $existing_page = get_page_by_path( $slug );
         // UTF-8 BOM, load bearing: see docs/internals-class-llms-generator.md.
         $output = "\xEF\xBB\xBF";
-        if(is_a($existing_page,'WP_Post')) {
-            $output .= "# Learn more:" . get_permalink($existing_page) . "\n\n";
-        }
         $output .= "# " . $this->plain_text(isset($settings['llms_txt_title']) && $settings['llms_txt_title'] ? $settings['llms_txt_title'] : get_bloginfo('name')) . "\n\n";
         if ($meta_description) {
             $output .= "> " . $this->plain_text($meta_description) . "\n\n";
@@ -546,6 +543,10 @@ class Website_LLMS_Txt_Generator
 
         if (isset($settings['llms_after_txt_description']) && $settings['llms_after_txt_description']) {
             $output .= "> " . $this->plain_text($settings['llms_after_txt_description']) . "\n\n";
+        }
+
+        if(is_a($existing_page,'WP_Post')) {
+            $output .= "> Learn more: " . get_permalink($existing_page) . "\n\n";
         }
         $this->write_file(mb_convert_encoding($output, 'UTF-8', 'UTF-8'));
         unset($output);
@@ -707,7 +708,8 @@ class Website_LLMS_Txt_Generator
         $pending_heading = '';
 
         if(isset($this->settings['detailed_content']) && $this->settings['detailed_content'] || isset($this->settings['include_excerpts']) && $this->settings['include_excerpts'] || isset($this->settings['include_taxonomies']) && $this->settings['include_taxonomies'] || isset($this->settings['include_meta']) && $this->settings['include_meta']) {
-            $output = "#\n" . "# Detailed Content\n\n";
+            // One H1 per file, and it is the title: see docs/internals-class-llms-generator.md.
+            $output = "## Detailed Content\n\n";
             if ($defer_headings) {
                 $pending_banner .= $output;
             } else {
@@ -731,7 +733,7 @@ class Website_LLMS_Txt_Generator
                     if(isset($this->settings['post_name'][$post_type_obj->labels->name]) && $this->settings['post_name'][$post_type_obj->labels->name]) {
                         $name = $this->settings['post_name'][$post_type_obj->labels->name];
                     }
-                    $output = "\n## " . $name . "\n\n";
+                    $output = "\n### " . $name . "\n\n";
                     if ($defer_headings) {
                         $pending_heading = $output;
                     } else {
